@@ -61,7 +61,7 @@ sequenceDiagram
 
 ## Planned extensions (not yet implemented)
 
-- Streaming VCF / FASTA loaders for whole-genome and tumor-genome data
+- Streaming VCF / FASTA loaders for whole-genome and tumor-genome data (see `loaders/`)
 - Shared-pool data model and Pareto-front maintenance across agents
 - Richer primitive set (k-mer features, LLM embeddings, CRISPR off-target predictors)
 - Output writers for standard therapeutic formats

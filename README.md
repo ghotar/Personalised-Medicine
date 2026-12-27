@@ -34,7 +34,7 @@ cargo run
 |------|---------|
 | `e2e-smoke/` | Current end-to-end path: parser (with quoting), PrimitiveEvaluator, sequence primitives, scoring |
 | `smoke-test/` | Earlier self-contained primitives + comparison against known therapeutic-style sequences |
-| `DESIGN.md` | High-level architecture and workflow diagrams |
+| `loaders/` | Streaming FASTA and VCF readers for whole-genome / tumor-genome data |
 
 ## Status
 
