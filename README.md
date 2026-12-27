@@ -1,44 +1,44 @@
 # Personalised-Medicine
 
-Modern Genetic Programming tools in Rust for personalised medicine.
+Rust toolkit for generating therapeutic nucleotide candidates (siRNA, ASO, mRNA fragments) from tumor genome data.
 
-**Primary users are AIs running in agentic mode** that emit Lisp generator expressions. These expressions are evaluated by a Rust primitive layer against tumor genome views to design therapeutic nucleotides (siRNA, ASO, mRNA fragments).
+**Intended audiences**
+- Software engineers building or extending the genetic-programming / agentic pipeline
+- Pharmaceutical scientists who need to understand what the system produces and how to interpret the outputs
 
-## Architecture (pinned)
+## What it does
 
-```text
-LLM / agentic AI
-  emits Lisp generator expressions
-  (plain forms, quoted templates, quasiquoted parameterized generators)
-        ↓
-Rust parser (with quoting reader macros) + PrimitiveEvaluator
-  calls sequence primitives (window, reverse-complement, variant-aware tumor sequence, …)
-  produces Candidate sequences (with expression provenance)
-        ↓
-Scoring / multi-objective fitness / shared pool / FASTA & TSV writers
+Given a tumor region (wild-type sequence + variants), the system evaluates Lisp generator expressions and produces ranked nucleotide candidates. Each candidate carries the expression that created it, so the generation process remains fully traceable.
+
+Current smoke-test path:
+1. Load a short tumor excerpt (KRAS G12D, TP53 R175H, BRAF V600E).
+2. Evaluate generator expressions such as `(generate :length 21)` or quoted templates.
+3. Score candidates for on-target match, allele specificity, and simple sequence properties.
+4. Emit ranked FASTA / TSV for review.
+
+## Quick start (engineers)
+
+```bash
+# End-to-end smoke test (Lisp parser + evaluator + primitives)
+cd e2e-smoke
+cargo run
+
+# Earlier primitives smoke test (includes known-therapeutic comparison)
+cd smoke-test
+cargo run
 ```
 
-## Current contents
+## Layout
 
-- `e2e-smoke/` — End-to-end smoke test: Lisp parser + quoting + evaluator + sequence primitives + scoring. Runs on KRAS G12D and TP53 R175H excerpts.
-- `smoke-test/` — Earlier primitives smoke test comparing generated guides against known therapeutic-style sequences.
-- Example FASTA outputs from the smoke runs.
-
-## Design notes
-
-- Homoiconic Lisp s-expressions as the evolvable representation (classic GP lineage, updated for agentic LLMs).
-- Rust owns correctness, packing, and performance of nucleotide operations.
-- Agents evolve or recombine the generator expressions; the evaluator stays deterministic and fast.
-- Provenance: every candidate carries the Lisp form that produced it (ready for a shared repertoire pool).
+| Path | Purpose |
+|------|---------|
+| `e2e-smoke/` | Current end-to-end path: parser (with quoting), PrimitiveEvaluator, sequence primitives, scoring |
+| `smoke-test/` | Earlier self-contained primitives + comparison against known therapeutic-style sequences |
+| `DESIGN.md` | High-level architecture and workflow diagrams |
 
 ## Status
 
-Early smoke-test stage. Core path works:
-
-```text
-(generate :length 21)  →  perfect on-target, allele-specific 21-nt guides
-'(quoted template)     →  preserved for later recombination
-```
+Early smoke-test stage. The core path (parse → evaluate → candidate → score) is working on short excerpts. Full-genome VCF/FASTA loading, multi-objective Pareto maintenance, and distributed agent coordination are planned next.
 
 ## License
 
