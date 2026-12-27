@@ -34,7 +34,7 @@ cargo run
 |------|---------|
 | `e2e-smoke/` | Current end-to-end path: parser (with quoting), PrimitiveEvaluator, sequence primitives, scoring |
 | `smoke-test/` | Earlier self-contained primitives + comparison against known therapeutic-style sequences |
-| `loaders/` | Streaming FASTA and VCF readers for whole-genome / tumor-genome data |
+| `known_therapeutics/` | Public sequences of FDA-authorized therapies used as RL / fitness signal |
 
 ## Status
 

@@ -1,0 +1,9 @@
+[package]
+name = "known_therapeutics"
+version = "0.1.0"
+edition = "2021"
+description = "Public sequences and metadata for FDA-authorized nucleotide therapies used as learning cases and held-out tests"
+
+[[bin]]
+name = "known_therapeutics"
+path = "src/main.rs"
