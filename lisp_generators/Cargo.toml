@@ -1,0 +1,9 @@
+[package]
+name = "lisp_generators"
+version = "0.1.0"
+edition = "2021"
+description = "Test Lisp s-expressions that generate nucleotide constructs in every therapeutic category"
+
+[[bin]]
+name = "lisp_generators"
+path = "src/main.rs"
