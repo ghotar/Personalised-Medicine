@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Personalised-Medicine — Explainer for Biologists</title>
+<style>
+  body { font-family: system-ui, sans-serif; line-height: 1.6; max-width: 720px; margin: 2rem auto; padding: 0 1rem; color: #222; }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.25rem; margin-top: 1.8rem; }
+  .box { background: #f6f8fa; border-left: 4px solid #0969da; padding: 0.8rem 1rem; margin: 1rem 0; }
+  code { background: #eee; padding: 0.1rem 0.3rem; border-radius: 3px; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+  th, td { border: 1px solid #ddd; padding: 0.4rem 0.6rem; text-align: left; }
+  th { background: #f0f0f0; }
+</style>
+</head>
+<body>
+
+<h1>Personalised-Medicine</h1>
+<p>Explainer for biologists. Simplified Technical English.</p>
+
+<div class="box">
+<strong>Short version</strong><br>
+Tumor cells contain DNA changes. These changes can be targets for nucleotide drugs. Current design of siRNA, ASO, and mRNA is slow and manual.<br>
+The system reads the tumor genome. Agents write small Lisp programs. Rust runs the programs and scores the nucleotide candidates against known drugs. High-scoring candidates are kept and improved over generations.
+</div>
+
+<h2>1. Problem</h2>
+<p>A tumor genome contains many DNA changes. Some of these changes are possible targets for nucleotide therapies (siRNA, antisense oligonucleotides, mRNA). Today, scientists design these therapies mostly by hand. The process is slow. It is hard to test many ideas. It is also hard to keep a clear record of why a candidate was chosen.</p>
+
+<h2>2. Solution</h2>
+<p>The system works in a loop:</p>
+<ol>
+<li>Read the tumor sequence and its variants.</li>
+<li>Agents write short Lisp expressions. Each expression describes how to build a nucleotide candidate.</li>
+<li>Rust code evaluates the expression. It produces one or more candidate sequences.</li>
+<li>Each candidate receives a score. The score uses similarity to known approved therapies and checks against both the tumor allele and the normal allele.</li>
+<li>High-scoring expressions are kept. Agents recombine them to make the next generation.</li>
+<li>Every candidate stores the exact Lisp expression that created it. This gives a clear record.</li>
+</ol>
+
+<h2>3. Therapeutic categories</h2>
+<table>
+<tr><th>Category</th><th>Typical length</th><th>Action</th></tr>
+<tr><td>siRNA</td><td>19–23 nt</td><td>Silences a target mRNA</td></tr>
+<tr><td>ASO gapmer</td><td>16–20 nt</td><td>Recruits RNase H to cut the target</td></tr>
+<tr><td>ASO splice-switch</td><td>15–30 nt</td><td>Changes splicing of a pre-mRNA</td></tr>
+<tr><td>mRNA</td><td>variable</td><td>Codes for a therapeutic protein or antigen</td></tr>
+<tr><td>CRISPR guide</td><td>20 nt</td><td>Directs a nuclease to a DNA site</td></tr>
+</table>
+
+<h2>4. Example Lisp expression</h2>
+<p>An agent can emit:</p>
+<pre><code>(generate :modality siRNA :length 21 :target TTR)
+; gen: siRNA guide against TTR | learning: sequence motifs that match known siRNAs | generation: 0</code></pre>
+<p>The text after the semicolon is a note. It records what is generated, what is being learned, and the generation number. The Rust code keeps this note with the candidate.</p>
+
+<h2>5. Reward signal</h2>
+<p>The score (reward) comes from public, FDA-authorized therapies. Examples are patisiran (siRNA), nusinersen (ASO), and the Moderna COVID-19 mRNA vaccine. A candidate that matches the modality and is similar in sequence to a known therapy receives a higher score. A candidate of the wrong modality receives zero. Failure to produce a sequence also receives zero. The agent can learn from both success and failure.</p>
+
+<h2>6. What biologists see</h2>
+<ul>
+<li>Ranked lists of nucleotide candidates (FASTA or table).</li>
+<li>The Lisp expression that produced each candidate.</li>
+<li>Scores that show similarity to known drugs and allele specificity.</li>
+<li>A generation-by-generation log of how the expressions improved.</li>
+</ul>
+
+<h2>7. Current status</h2>
+<p>The core path works on short tumor excerpts (KRAS, TP53, BRAF). Streaming readers for full FASTA and VCF files exist. An evolutionary engine that runs 100 generations is present. The system is early. It is ready for biologists to inspect outputs and for engineers to extend the primitives.</p>
+
+</body>
+</html>
