@@ -1,6 +1,22 @@
 # Personalised-Medicine
 
-Explainer for biologists. Simplified Technical English.
+Explainer for biologists and physician scientists. Simplified Technical English.
+
+## Glossary
+
+| Term | Meaning |
+|------|---------|
+| **Rust** | A programming language. The system uses Rust for the parts that must be fast and correct (reading genomes, scoring sequences). |
+| **Lisp** | A programming language that uses nested lists. Agents write short Lisp expressions to describe how to build a nucleotide candidate. |
+| **s-expression** | A Lisp list. Example: `(generate :modality siRNA :length 21)`. |
+| **Agent** | A program (often a large language model) that writes Lisp expressions and learns from the scores they receive. |
+| **siRNA** | Small interfering RNA. A short double-stranded RNA that silences a target mRNA. |
+| **ASO** | Antisense oligonucleotide. A short single-stranded DNA/RNA that binds a target RNA and can block it or cause it to be cut. |
+| **mRNA** | Messenger RNA. In this system, a designed mRNA that codes for a therapeutic protein or vaccine antigen. |
+| **Reward / score** | A number that says how good a candidate is. Higher is better. The score uses similarity to known approved drugs and checks against tumor and normal alleles. |
+| **Generation** | One round of the evolutionary loop. Agents produce expressions, the system scores them, and the best are used to make the next round. |
+
+---
 
 > **Short version**  
 > Tumor cells contain DNA changes. These changes can be targets for nucleotide drugs. Current design of siRNA, ASO, and mRNA is slow and manual.  

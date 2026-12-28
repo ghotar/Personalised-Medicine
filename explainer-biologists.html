@@ -18,7 +18,21 @@
 <body>
 
 <h1>Personalised-Medicine</h1>
-<p>Explainer for biologists. Simplified Technical English.</p>
+<p>Explainer for biologists and physician scientists. Simplified Technical English.</p>
+
+<h2>Glossary</h2>
+<table>
+<tr><th>Term</th><th>Meaning</th></tr>
+<tr><td><strong>Rust</strong></td><td>A programming language. The system uses Rust for the parts that must be fast and correct (reading genomes, scoring sequences).</td></tr>
+<tr><td><strong>Lisp</strong></td><td>A programming language that uses nested lists. Agents write short Lisp expressions to describe how to build a nucleotide candidate.</td></tr>
+<tr><td><strong>s-expression</strong></td><td>A Lisp list. Example: <code>(generate :modality siRNA :length 21)</code>.</td></tr>
+<tr><td><strong>Agent</strong></td><td>A program (often a large language model) that writes Lisp expressions and learns from the scores they receive.</td></tr>
+<tr><td><strong>siRNA</strong></td><td>Small interfering RNA. A short double-stranded RNA that silences a target mRNA.</td></tr>
+<tr><td><strong>ASO</strong></td><td>Antisense oligonucleotide. A short single-stranded DNA/RNA that binds a target RNA and can block it or cause it to be cut.</td></tr>
+<tr><td><strong>mRNA</strong></td><td>Messenger RNA. In this system, a designed mRNA that codes for a therapeutic protein or vaccine antigen.</td></tr>
+<tr><td><strong>Reward / score</strong></td><td>A number that says how good a candidate is. Higher is better. The score uses similarity to known approved drugs and checks against tumor and normal alleles.</td></tr>
+<tr><td><strong>Generation</strong></td><td>One round of the evolutionary loop. Agents produce expressions, the system scores them, and the best are used to make the next round.</td></tr>
+</table>
 
 <div class="box">
 <strong>Short version</strong><br>
