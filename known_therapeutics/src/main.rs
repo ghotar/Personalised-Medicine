@@ -132,16 +132,21 @@ pub fn sequence_similarity(a: &str, b: &str) -> f32 {
     (matches as f32 / max_len as f32).clamp(0.0, 1.0)
 }
 
-/// RL / fitness signal: best similarity to any known therapeutic of the same modality.
-/// Learning cases can be up-weighted if desired.
-pub fn known_therapeutic_reward(candidate_seq: &str, modality: Modality, use_learning_only: bool) -> f32 {
+/// Hard modality filter + sequence similarity.
+/// Wrong modality → 0.0. Otherwise best similarity to any known of that modality.
+/// Scores against both tumor-derived and reference sequences when provided.
+pub fn known_therapeutic_reward(
+    candidate_seq: &str,
+    modality: Modality,
+    tumor_seq: Option<&str>,
+    wildtype_seq: Option<&str>,
+) -> f32 {
     let set = known_therapeutics();
     let mut best = 0.0f32;
+
     for kt in set {
+        // Hard filter
         if kt.modality != modality {
-            continue;
-        }
-        if use_learning_only && !kt.learning_case {
             continue;
         }
         let sim = sequence_similarity(candidate_seq, kt.sequence);
@@ -149,7 +154,21 @@ pub fn known_therapeutic_reward(candidate_seq: &str, modality: Modality, use_lea
             best = sim;
         }
     }
-    best
+
+    // Optional allele context (both tumor and WT)
+    let mut allele_bonus = 0.0f32;
+    if let Some(ts) = tumor_seq {
+        if sequence_similarity(candidate_seq, ts) > 0.8 {
+            allele_bonus += 0.1;
+        }
+    }
+    if let Some(ws) = wildtype_seq {
+        if sequence_similarity(candidate_seq, ws) > 0.8 {
+            allele_bonus += 0.05; // slight credit for also covering WT if desired
+        }
+    }
+
+    (best + allele_bonus).clamp(0.0, 1.0)
 }
 
 /// Map of target -> list of known sequences (for quick lookup).

@@ -1,0 +1,8 @@
+[package]
+name = "shared_pool"
+version = "0.1.0"
+edition = "2021"
+description = "Shared pool with full provenance for explainability. Primitives may write as a side effect."
+
+[lib]
+path = "src/lib.rs"
