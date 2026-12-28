@@ -75,47 +75,40 @@ fn length_ok(modality: Modality, seq: &str) -> bool {
 
 fn main() {
     // Self-documenting Lisp forms.
-    // Each form carries an inline comment describing intent, modality, and constraints.
-    // Quoted / quasiquoted forms are recombinable generator templates.
+    // Docstring after ';' records:
+    //   - what is being generated
+    //   - what is being learned in evolution/recombination
+    //   - which generation produced it
     let forms = vec![
-        // Concrete generators (not recombinable templates)
-        "(generate :modality siRNA :length 21 :target TTR) ; 21-nt siRNA guide against TTR (patisiran-like)",
-        "(generate :modality ASO-gapmer :length 18 :target SMN2) ; RNase-H gapmer, 18-nt, SMN2",
-        "(generate :modality ASO-splice :length 30 :target DMD-exon51) ; splice-switching ASO, exon 51",
-        "(generate :modality mRNA :cds-fragment spike :utr minimal) ; mRNA antigen fragment + minimal UTR",
-        "(generate :modality CRISPR-guide :length 20 :locus chr12:25398284) ; 20-nt CRISPR guide",
+        // Concrete generators
+        "(generate :modality siRNA :length 21 :target TTR) ; gen: siRNA guide against TTR | learning: sequence motifs that match known GalNAc/LNP siRNAs | generation: 0",
+        "(generate :modality ASO-gapmer :length 18 :target SMN2) ; gen: RNase-H gapmer | learning: gapmer length and chemistry preferences | generation: 0",
+        "(generate :modality ASO-splice :length 30 :target DMD-exon51) ; gen: splice-switching ASO | learning: exon-junction targeting patterns | generation: 0",
+        "(generate :modality mRNA :cds-fragment spike :utr minimal) ; gen: mRNA antigen fragment | learning: CDS + UTR composition from approved vaccines | generation: 0",
+        "(generate :modality CRISPR-guide :length 20 :locus chr12:25398284) ; gen: CRISPR guide | learning: on-target vs off-target length/composition | generation: 0",
 
-        // Recombinable generator-style templates (quoted / quasiquoted)
-        "'(generate :modality siRNA :length 21 :target ,gene) ; template: siRNA, gene slot",
-        "`(generate :modality ASO-gapmer :length ,len :target ,gene) ; template: gapmer, length + gene slots",
-        "`(generate :modality ASO-splice :length ,len :target ,exon) ; template: splice-switch, length + exon slots",
-        "`(generate :modality mRNA :cds-fragment ,antigen :utr ,utr-style) ; template: mRNA, antigen + UTR slots",
-        "`(generate :modality CRISPR-guide :length 20 :locus ,locus) ; template: CRISPR, locus slot",
-        "'(window (tumor-seq) ,start ,len) ; template: raw window over tumor sequence",
-        "`(rc (window (tumor-seq) ,start ,len)) ; template: reverse-complement window",
+        // Recombinable generator-style templates
+        "'(generate :modality siRNA :length 21 :target ,gene) ; gen: siRNA template | learning: which genes yield high-reward guides when slot is filled | generation: 0",
+        "`(generate :modality ASO-gapmer :length ,len :target ,gene) ; gen: gapmer template | learning: length/gene combinations that survive hard modality filter | generation: 0",
+        "`(generate :modality ASO-splice :length ,len :target ,exon) ; gen: splice-switch template | learning: exon choice vs reward | generation: 0",
+        "`(generate :modality mRNA :cds-fragment ,antigen :utr ,utr-style) ; gen: mRNA template | learning: antigen/UTR pairings that resemble approved constructs | generation: 0",
+        "`(generate :modality CRISPR-guide :length 20 :locus ,locus) ; gen: CRISPR template | learning: locus selection under off-target pressure | generation: 0",
+        "'(window (tumor-seq) ,start ,len) ; gen: raw tumor window | learning: which windows produce non-zero reward | generation: 0",
+        "`(rc (window (tumor-seq) ,start ,len)) ; gen: reverse-complement window | learning: strand preference for allele-specific reward | generation: 0",
     ];
 
     let recombinable = forms.iter().filter(|f| f.trim_start().starts_with('\'') || f.trim_start().starts_with('`')).count();
 
-    println!("Self-documenting Lisp s-expressions\n");
+    println!("Self-documenting Lisp s-expressions (with learning metadata)\n");
     println!("Total forms: {}", forms.len());
     println!("Recombinable generator-style templates: {}\n", recombinable);
 
-    println!("{:<55} {:<18} length-ok", "expression (truncated)", "modality");
-    println!("{}", "-".repeat(90));
-
     for expr in &forms {
-        let c = eval_generator(expr);
-        let ok = length_ok(c.modality, &c.sequence);
-        let display = expr.split(';').next().unwrap_or(expr).trim();
-        println!(
-            "{:<55} {:<18} {}",
-            display.chars().take(53).collect::<String>(),
-            format!("{:?}", c.modality),
-            if ok { "yes" } else { "NO" }
-        );
+        let parts: Vec<&str> = expr.splitn(2, ';').collect();
+        let code = parts[0].trim();
+        let doc = parts.get(1).unwrap_or(&"").trim();
+        println!("CODE: {}", code);
+        println!("DOC:  {}", doc);
+        println!();
     }
-
-    println!("\nAll forms carry an inline comment after ';' for explainability.");
-    println!("Quoted (') and quasiquoted (`) forms are the recombinable generator templates.");
 }
