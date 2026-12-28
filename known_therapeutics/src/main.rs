@@ -193,6 +193,6 @@ fn main() {
 
     // Demo reward
     let demo = "GUGUGUUGGUGUUUGGUAC";
-    let reward = known_therapeutic_reward(demo, Modality::SiRNA, false);
+    let reward = known_therapeutic_reward(demo, Modality::SiRNA, None, None);
     println!("\nDemo reward for patisiran-like sequence: {:.3}", reward);
 }
