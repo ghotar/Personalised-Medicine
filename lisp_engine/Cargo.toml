@@ -1,0 +1,9 @@
+[package]
+name = "lisp_engine"
+version = "0.1.0"
+edition = "2021"
+description = "Evolutionary Lisp engine: 100 generations, reward-proportional, full provenance"
+
+[[bin]]
+name = "lisp_engine"
+path = "src/main.rs"
