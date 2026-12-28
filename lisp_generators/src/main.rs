@@ -74,36 +74,48 @@ fn length_ok(modality: Modality, seq: &str) -> bool {
 }
 
 fn main() {
-    // Lisp forms an agent might emit, one per therapeutic category
+    // Self-documenting Lisp forms.
+    // Each form carries an inline comment describing intent, modality, and constraints.
+    // Quoted / quasiquoted forms are recombinable generator templates.
     let forms = vec![
-        "(generate :modality siRNA :length 21 :target TTR)",
-        "(generate :modality ASO-gapmer :length 18 :target SMN2)",
-        "(generate :modality ASO-splice :length 30 :target DMD-exon51)",
-        "(generate :modality mRNA :cds-fragment spike :utr minimal)",
-        "(generate :modality CRISPR-guide :length 20 :locus chr12:25398284)",
-        // Quoted / templated forms (recombination-ready)
-        "'(generate :modality siRNA :length 21 :target ,gene)",
-        "`(generate :modality ASO-gapmer :length ,len :target ,gene)",
+        // Concrete generators (not recombinable templates)
+        "(generate :modality siRNA :length 21 :target TTR) ; 21-nt siRNA guide against TTR (patisiran-like)",
+        "(generate :modality ASO-gapmer :length 18 :target SMN2) ; RNase-H gapmer, 18-nt, SMN2",
+        "(generate :modality ASO-splice :length 30 :target DMD-exon51) ; splice-switching ASO, exon 51",
+        "(generate :modality mRNA :cds-fragment spike :utr minimal) ; mRNA antigen fragment + minimal UTR",
+        "(generate :modality CRISPR-guide :length 20 :locus chr12:25398284) ; 20-nt CRISPR guide",
+
+        // Recombinable generator-style templates (quoted / quasiquoted)
+        "'(generate :modality siRNA :length 21 :target ,gene) ; template: siRNA, gene slot",
+        "`(generate :modality ASO-gapmer :length ,len :target ,gene) ; template: gapmer, length + gene slots",
+        "`(generate :modality ASO-splice :length ,len :target ,exon) ; template: splice-switch, length + exon slots",
+        "`(generate :modality mRNA :cds-fragment ,antigen :utr ,utr-style) ; template: mRNA, antigen + UTR slots",
+        "`(generate :modality CRISPR-guide :length 20 :locus ,locus) ; template: CRISPR, locus slot",
+        "'(window (tumor-seq) ,start ,len) ; template: raw window over tumor sequence",
+        "`(rc (window (tumor-seq) ,start ,len)) ; template: reverse-complement window",
     ];
 
-    println!("Lisp s-expression generation across therapeutic categories\n");
-    println!("{:<40} {:<18} {:<6} length-ok", "expression", "modality", "len");
-    println!("{}", "-".repeat(80));
+    let recombinable = forms.iter().filter(|f| f.trim_start().starts_with('\'') || f.trim_start().starts_with('`')).count();
+
+    println!("Self-documenting Lisp s-expressions\n");
+    println!("Total forms: {}", forms.len());
+    println!("Recombinable generator-style templates: {}\n", recombinable);
+
+    println!("{:<55} {:<18} length-ok", "expression (truncated)", "modality");
+    println!("{}", "-".repeat(90));
 
     for expr in &forms {
         let c = eval_generator(expr);
         let ok = length_ok(c.modality, &c.sequence);
+        let display = expr.split(';').next().unwrap_or(expr).trim();
         println!(
-            "{:<40} {:<18} {:<6} {}",
-            expr.chars().take(38).collect::<String>(),
+            "{:<55} {:<18} {}",
+            display.chars().take(53).collect::<String>(),
             format!("{:?}", c.modality),
-            c.sequence.len(),
             if ok { "yes" } else { "NO" }
         );
     }
 
-    println!("\nAll categories exercised.");
-    println!("Quoted and quasiquoted forms are preserved for later recombination.");
-    println!("In the full system these expressions are parsed by the real Lisp reader");
-    println!("and evaluated against a TumorRegion using the sequence primitives.");
+    println!("\nAll forms carry an inline comment after ';' for explainability.");
+    println!("Quoted (') and quasiquoted (`) forms are the recombinable generator templates.");
 }
